@@ -1,0 +1,24 @@
+# Dependencias y compilaciones
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Variables de entorno y secretos
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Datos operativos, almacenamiento temporal, logs e imágenes de prueba
+pacs-backend/storage/
+rx-watcher/data/
+rx-watcher/logs/
+ESTUDIOS/
+*.log
+
+# Paquetes empaquetados y archivos del sistema
+*.tar.gz
+*.zip
+desktop.ini
+Thumbs.db
+.DS_Store
