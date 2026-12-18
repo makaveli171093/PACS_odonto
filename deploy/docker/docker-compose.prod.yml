@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requerido}
+      POSTGRES_DB: ${POSTGRES_DB:-rx_dental_pacs}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-rx_dental_pacs}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  orthanc:
+    image: orthancteam/orthanc:latest
+    restart: unless-stopped
+    ports:
+      - "8042:8042"
+      - "4242:4242"
+    volumes:
+      - orthanc_db:/var/lib/orthanc/db
+    environment:
+      STONE_WEB_VIEWER_PLUGIN_ENABLED: "true"
+      DICOM_WEB_PLUGIN_ENABLED: "true"
+      ORTHANC__DICOM_WEB__SERIES_METADATA: "Full"
+      ORTHANC__DICOM_WEB__STUDIES_METADATA: "Full"
+      ORTHANC__STONE_WEB_VIEWER__DATE_FORMAT: "DD/MM/YYYY"
+      ORTHANC__AUTHENTICATION_ENABLED: "false"
+      ORTHANC__REMOTE_ACCESS_ALLOWED: "true"
+
+  pacs-backend:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/pacs-backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      orthanc:
+        condition: service_started
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-rx_dental_pacs}?schema=public
+      ORTHANC_URL: http://orthanc:8042
+      STAGING_DIR: /app/storage/staging
+      CORS_ORIGIN: "*"
+      MAX_UPLOAD_MB: 40
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET requerido}
+      INITIAL_ADMIN_USER: ${INITIAL_ADMIN_USER:-admin}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:?INITIAL_ADMIN_PASSWORD requerido}
+      INITIAL_ADMIN_NAME: ${INITIAL_ADMIN_NAME:-Administrador RX}
+    volumes:
+      - staging_data:/app/storage/staging
+
+  pacs-frontend:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/pacs-frontend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - pacs-backend
+    ports:
+      - "${HTTP_PORT:-80}:80"
+
+volumes:
+  pg_data:
+  orthanc_db:
+  staging_data:

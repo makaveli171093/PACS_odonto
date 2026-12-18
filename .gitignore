@@ -8,6 +8,8 @@ dist/
 .env.local
 .env.*.local
 !.env.example
+deploy/ubuntu/server.env.conf
+deploy/windows/watcher.env.conf
 
 # Datos operativos, almacenamiento temporal, logs e imágenes de prueba
 pacs-backend/storage/
