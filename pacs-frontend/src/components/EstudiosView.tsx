@@ -469,7 +469,9 @@ export function EstudiosView({ doctors, initialStudyId }: EstudiosViewProps) {
                       {activeStudy.descripcion && (
                         <>
                           <span>·</span>
-                          <span>{activeStudy.descripcion}</span>
+                          <span className="study-desc-chip" title={activeStudy.descripcion}>
+                            {activeStudy.descripcion}
+                          </span>
                         </>
                       )}
                     </div>

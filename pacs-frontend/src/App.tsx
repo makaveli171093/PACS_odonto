@@ -94,7 +94,7 @@ export function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${route === '/PACS' ? 'app-shell-locked' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <ScanLine size={20} strokeWidth={1.5} className="brand-icon" />
